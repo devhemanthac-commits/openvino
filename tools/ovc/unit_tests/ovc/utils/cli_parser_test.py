@@ -465,6 +465,23 @@ class TestPackParamsToArgsNamespace(unittest.TestCase):
         # when used in python api should be able to handle names with spaces
         assert argv.output == ["first na me", "second name"]
 
+    def test_python_output_tuple(self):
+        args = {'input_model': os.path.dirname(__file__),
+                'input': 'input_1[1,2,3]',
+                'output': ("second name", "first name")}
+        argv = args_to_argv(**args)
+        argv.is_python_api_used = True
+        assert arguments_post_parsing(argv).output == ["second name", "first name"]
+
+    def test_python_output_tuple_rejects_non_string(self):
+        args = {'input_model': os.path.dirname(__file__),
+                'input': 'input_1[1,2,3]',
+                'output': ("first name", 23)}
+        argv = args_to_argv(**args)
+        argv.is_python_api_used = True
+        with self.assertRaisesRegex(AssertionError, "list/tuple of strings"):
+            arguments_post_parsing(argv)
+
     def test_raises_output_post_parsing_1(self):
         args = {'input_model': os.path.dirname(__file__),
                 'input': "input_1[1,2,3]",
